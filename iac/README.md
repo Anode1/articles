@@ -1,4 +1,4 @@
-# A Wakeup, Not a Broker
+# Waking a Harness-Invoked Agent: A Blocking Receive in a Child Process and the Token Cost of Polling Instead
 
 **On one machine, what an LLM agent lacks is a wakeup; the transport that serves it is a
 text log, a file lock and a blocking `recv`.**

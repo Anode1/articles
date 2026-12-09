@@ -1,4 +1,4 @@
-# Compress the Access, Not the Store
+# Key Lookup versus File Search for a Coding Agent: Retrieval Cost and Reliability of a Curated Plain-Text Index
 
 **How many tokens an AI agent spends to find an answer by searching the files, against
 recalling it from a curated key index, measured on a real project of about 100k lines.**

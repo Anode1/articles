@@ -1,7 +1,7 @@
 # experiment: index vs. file search, measured
 
-A small, self-contained harness behind the paper *Compress the Access, Not the
-Store*. It runs an agent twice on the same questions, once with an **AIS index**
+A small, self-contained harness behind the paper *Key Lookup versus File Search
+for a Coding Agent*. It runs an agent twice on the same questions, once with an **AIS index**
 (recall by exact keys), once with **file search** (grep + read), and records the
 tokens each spends.
 
