@@ -19,4 +19,5 @@ teach the calculation through all four notations, not the contingency table alon
 `response_technical_check.tex` answers a technical check made on the paper.
 
 [conditional_probability.pdf](conditional_probability.pdf),
-[doi:10.5281/zenodo.20449608](https://doi.org/10.5281/zenodo.20449608).
+[doi:10.5281/zenodo.20449608](https://doi.org/10.5281/zenodo.20449608),
+[arXiv:2612.17725](https://arxiv.org/abs/2612.17725).
