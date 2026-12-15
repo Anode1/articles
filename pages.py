@@ -190,7 +190,7 @@ The catalog with venue and status is the <a href="https://github.com/Anode1">pro
 """
 
 def published_files():
-    files = ["index.html", ".nojekyll"]
+    files = ["index.html", ".nojekyll", "googleb88408872eb06026.html"]  # the google file: Search Console ownership, rechecked by Google
     for p in PAPERS:
         files += [p["dir"] + "/" + p["page"], p["dir"] + "/" + p["pdf"]]
         if p.get("extra_pdf"):
