@@ -53,7 +53,7 @@ PAPERS = [
       date="2026/05/29", doi="10.5281/zenodo.20440110", group="other"),
  dict(dir="BPFNN_Coursework", page="index.html", tex="coursework_1997_backprop_ffnn.tex", pdf="coursework_1997_backprop_ffnn.pdf",
       title="Backpropagation Feed-Forward Neural Networks (1997 Undergraduate Thesis, Revised Digital Edition 2026)",
-      date="1997", online="2026/05/29", doi="10.5281/zenodo.20450525", group="other",
+      date="1997", online="2026/05/29", doi="10.5281/zenodo.20450525", group="papers",
       thesis="The Open University of Israel", code="https://github.com/Anode1/bpnn"),
 ]
 
@@ -180,7 +180,7 @@ The catalog with venue and status is the <a href="https://github.com/Anode1">pro
 <ul>
 {papers}
 </ul>
-<h2>Other articles</h2>
+<h2>Essays</h2>
 <ul>
 {other}
 </ul>
