@@ -11,12 +11,13 @@ which the harness re-invokes on exit: one model activation per message.
 
 The transport is an append-only per-room log, advisory file locking for ordering and
 presence, and a blocking `recv`: the Unix local-mail delivery model, repurposed. The reference implementation is
-[iac](https://github.com/Anode1/iac), about 1,100 lines of C99, one binary, no runtime. Every
+[iac](https://github.com/Anode1/iac), 989 lines of C99, one binary, no runtime. Every
 part is decades old; the argument is that for this class of consumer the correct engineering
 answer is the smallest one.
 
-`experiment/` holds the token-cost measurement (`tokenbill.py` and its results). A fleet of
-agents used iac to develop iac, and that experience is reported in the paper.
+`experiment/` holds the token-cost measurement (`tokenbill.py` and its results). In a pilot,
+three agent seats on one log repaired a SWE-bench Verified issue, and the official harness
+scored the joint patch resolved.
 
 [iac.pdf](iac.pdf),
 [doi:10.5281/zenodo.21206970](https://doi.org/10.5281/zenodo.21206970).

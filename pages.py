@@ -2,7 +2,7 @@
 """Landing pages for the papers, one per paper beside its PDF, with the citation meta
 tags Google Scholar reads, and a root index. Served by GitHub Pages from main at
 https://anode1.github.io/articles/. Run from the repository root: python3 pages.py; --files lists what the
-Pages workflow publishes."""
+Pages workflow publishes. sitemap.xml lists the pages for Google Search Console."""
 import html, os, re
 
 BASE = "https://anode1.github.io/articles/"
@@ -189,8 +189,13 @@ The catalog with venue and status is the <a href="https://github.com/Anode1">pro
 </html>
 """
 
+def sitemap():
+    urls = [BASE] + [BASE + p["dir"] + "/" + ("" if p["page"] == "index.html" else p["page"]) for p in PAPERS]
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "".join(f"  <url><loc>{html.escape(u)}</loc></url>\n" for u in urls) + "</urlset>\n")
+
 def published_files():
-    files = ["index.html", ".nojekyll", "googleb88408872eb06026.html"]  # the google file: Search Console ownership, rechecked by Google
+    files = ["index.html", "sitemap.xml", ".nojekyll", "googleb88408872eb06026.html"]  # the google file: Search Console ownership, rechecked by Google
     for p in PAPERS:
         files += [p["dir"] + "/" + p["page"], p["dir"] + "/" + p["pdf"]]
         if p.get("extra_pdf"):
@@ -206,5 +211,6 @@ if __name__ == "__main__":
         assert os.path.exists(os.path.join(p["dir"], p["pdf"])), p["pdf"]
         open(os.path.join(p["dir"], p["page"]), "w").write(page(p))
     open("index.html", "w").write(index())
+    open("sitemap.xml", "w").write(sitemap())
     open(".nojekyll", "w").close()
-    print(len(PAPERS), "pages and index.html written")
+    print(len(PAPERS), "pages, index.html and sitemap.xml written")
