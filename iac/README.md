@@ -20,4 +20,5 @@ three agent seats on one log repaired a SWE-bench Verified issue, and the offici
 scored the joint patch resolved.
 
 [iac.pdf](iac.pdf),
-[doi:10.5281/zenodo.21206970](https://doi.org/10.5281/zenodo.21206970).
+[doi:10.5281/zenodo.21206970](https://doi.org/10.5281/zenodo.21206970),
+[arXiv:2612.25264](https://arxiv.org/abs/2612.25264).
