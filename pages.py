@@ -95,6 +95,11 @@ STYLE = ("body{max-width:42em;margin:2em auto;padding:0 1em;font:16px/1.5 Georgi
          "h1{font-size:1.4em;line-height:1.3}a{color:#1a4d8f}dl dt{font-weight:bold;margin-top:.6em}dl dd{margin:0}"
          "p.abstract{text-align:justify}footer{margin-top:3em;font-size:.9em;color:#555}")
 
+def zenodo_shown(p):
+    """The Zenodo DOI is linked only when the paper has no arXiv id or other preprint DOI;
+    citation_doi keeps it either way, for the Scholar entries made from it."""
+    return not (p.get("arxiv") or p.get("preprint"))
+
 def page(p):
     authors = p.get("authors", [AUTHOR])
     url = BASE + p["dir"] + "/" + ("" if p["page"] == "index.html" else p["page"])
@@ -115,8 +120,9 @@ def page(p):
     tags.append(meta("description", abstract[:300]))
     rows = [("Authors", ", ".join(authors)),
             ("Date", p["date"].replace("/", "-") if not p.get("online") else f'{p["date"]}; this edition {p["online"].replace("/", "-")}'),
-            ("PDF", f'<a href="{p["pdf"]}">{p["pdf"]}</a>' + (f' and <a href="{p["extra_pdf"][0]}">{p["extra_pdf"][1]}</a>' if p.get("extra_pdf") else "")),
-            ("Deposit", f'<a href="https://doi.org/{p["doi"]}">doi:{p["doi"]}</a> (Zenodo, all versions)')]
+            ("PDF", f'<a href="{p["pdf"]}">{p["pdf"]}</a>' + (f' and <a href="{p["extra_pdf"][0]}">{p["extra_pdf"][1]}</a>' if p.get("extra_pdf") else ""))]
+    if zenodo_shown(p):
+        rows.append(("Deposit", f'<a href="https://doi.org/{p["doi"]}">doi:{p["doi"]}</a> (Zenodo, all versions)'))
     if p.get("arxiv"):
         rows.append(("arXiv", f'<a href="https://arxiv.org/abs/{p["arxiv"]}">arXiv:{p["arxiv"]}</a>'))
     if p.get("preprint"):
@@ -154,12 +160,15 @@ def index():
         href = p["dir"] + "/" + ("" if p["page"] == "index.html" else p["page"])
         year = p["date"][:4]
         authors = ", ".join(p.get("authors", [AUTHOR]))
-        links = [f'<a href="https://doi.org/{p["doi"]}">doi:{p["doi"]}</a>', f'<a href="{p["dir"]}/{p["pdf"]}">PDF</a>']
+        links = [f'<a href="{p["dir"]}/{p["pdf"]}">PDF</a>']
+        if zenodo_shown(p):
+            links.insert(0, f'<a href="https://doi.org/{p["doi"]}">doi:{p["doi"]}</a>')
         if p.get("arxiv"):
             links.append(f'<a href="https://arxiv.org/abs/{p["arxiv"]}">arXiv:{p["arxiv"]}</a>')
         if p.get("preprint"):
             links.append(f'<a href="https://doi.org/{p["preprint"]}">preprint doi:{p["preprint"]}</a>')
-        return f'<li><a href="{href}">{html.escape(p["title"])}</a><br>{authors}, {year}. {" · ".join(links)}</li>'
+        note = f' {html.escape(p["note"])}' if p.get("note") else ""
+        return f'<li><a href="{href}">{html.escape(p["title"])}</a><br>{authors}, {year}.{note} {" · ".join(links)}</li>'
     papers = "\n".join(item(p) for p in PAPERS if p["group"] == "papers")
     other = "\n".join(item(p) for p in PAPERS if p["group"] == "other")
     return f"""<!DOCTYPE html>
@@ -174,7 +183,8 @@ def index():
 </head>
 <body>
 <h1>Papers by Vasili Gavrilov</h1>
-<p>Each page carries the paper's PDF, its Zenodo DOI (the all-versions record) and a link to its
+<p>Each page carries the paper's PDF, its arXiv id or preprint DOI where one exists and its Zenodo DOI
+otherwise, and a link to its
 sources, figures and data in the <a href="https://github.com/Anode1/articles">articles</a> repository.
 The catalog with venue and status is the <a href="https://github.com/Anode1">profile page</a>.</p>
 <h2>Papers</h2>
