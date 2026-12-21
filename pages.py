@@ -21,7 +21,7 @@ PAPERS = [
       title="The Imposed and Emergent Pieces of Convolution Under an Energy Budget",
       date="2026/07/18", doi="10.5281/zenodo.21423177", group="papers", code="https://github.com/Anode1/SMBPANN",
       preprint="10.21203/rs.3.rs-10515959/v1",
-      note="Under review at Genetic Programming and Evolvable Machines."),
+      note="Under review at Genetic Programming and Evolvable Machines (Springer Nature)."),
  dict(dir="iac", page="index.html", tex="iac.tex", pdf="iac.pdf",
       title="Waking a Harness-Invoked Agent: A Blocking Receive in a Child Process and the Token Cost of Polling Instead",
       date="2026/07/05", doi="10.5281/zenodo.21206970", group="papers", code="https://github.com/Anode1/iac",
@@ -166,7 +166,7 @@ def index():
         if p.get("arxiv"):
             links.append(f'<a href="https://arxiv.org/abs/{p["arxiv"]}">arXiv:{p["arxiv"]}</a>')
         if p.get("preprint"):
-            links.append(f'<a href="https://doi.org/{p["preprint"]}">preprint doi:{p["preprint"]}</a>')
+            links.append(f'<a href="https://doi.org/{p["preprint"]}">preprint on Research Square doi:{p["preprint"]}</a>')
         note = f' {html.escape(p["note"])}' if p.get("note") else ""
         return f'<li><a href="{href}">{html.escape(p["title"])}</a><br>{authors}, {year}.{note} {" · ".join(links)}</li>'
     papers = "\n".join(item(p) for p in PAPERS if p["group"] == "papers")
