@@ -36,11 +36,14 @@ length is simply how far back one is looking, and each line stands on its own, n
 file, so any subset can be shared freely. We give the grammar, exact and reversible conversions to
 and from Ahnentafel, tool support (GEDCOM import; an HIR/centimorgan calculator), and the limits
 (ascending trees only; when the same ancestor recurs through cousin marriage, ``pedigree collapse'',
-the tree becomes a graph). The main application is \emph{cross-person lineage matching}: when two
-people's \atree{} paths share a tail, the names along it sound alike, and any Y/mtDNA haplogroups
-agree, that is a measurable, spelling-robust signal that the two trees meet at the same ancestor.
-About $37$ yes/no choices ($37$ bits) suffice to single out any human who has ever lived, so
-identifying a person is itself a form of compression.
+the tree becomes a graph). The application is \emph{cross-person lineage matching}. Two trees that
+share an ancestor share the path steps above him, so the paths align the two records of one family
+without any shared identifier, and the fields at the aligned positions, names compared by sound,
+Y/mtDNA haplogroups on the two uniparental lines, and autosomal centimorgan sharing, are what decide
+whether the trees meet. The shared path itself carries no evidence: every pedigree contains every
+path, so a score built on path agreement alone matches any two people. We give the score as a
+decomposition with its validity limits, not as fitted parameters, and evaluation on a labelled
+corpus remains to be done.
 \end{abstract}
 
 \noindent\textbf{Keywords:} genealogy; Ahnentafel; Sosa--Stradonitz; binary tree; ancestral path;
@@ -258,66 +261,77 @@ genealogy: deciding when two records mean the same person. When persons $A$ and 
 ancestor $X$, every ancestor \emph{above} $X$ is the same in both trees; so although their paths
 \emph{to} $X$ differ (they start from different people), the \texttt{M}/\texttt{F} steps from $X$
 upward, the tail of each path, are identical, and the names along that tail agree apart from
-spelling. Four signals combine. The first two need only the written record: (i)~a shared \textbf{tail} of the path (the longer the
-shared tail, the more generations in common, and this uses no names at all); and (ii)~\textbf{name
-sound-alike} agreement \cite{russell1918, philips1990} to absorb spelling differences.
+spelling.
+
+The path does the aligning, and the fields at the aligned positions carry the evidence. The two
+paths state which ancestor in one tree is to be compared with which in the other, and they state it
+without any shared identifier: there is nothing to dereference and no per-person key to reconcile.
+A shared tail is worth nothing on its own, for the reason Section~\ref{sec:why} gives. Three kinds
+of evidence then sit at the aligned positions. The
+first needs only the written record: \textbf{name sound-alike} agreement \cite{russell1918,
+philips1990} to absorb spelling differences.
 Phonetic coding is \emph{optional} and is performed by the matching software at comparison time, not
 required by the format: names are stored as written, in whatever spelling is convenient to the user,
 and the matcher applies Soundex/Metaphone (or any chosen scheme) when scoring. All normalisation is
 deferred to the software, keeping the stored file human-convenient.
 A missing or extra generation shifts the tail by a position or two, so the tails are compared by
 approximate alignment, allowing an occasional inserted or dropped step, rather than by exact match.
-Writing each path deep-ancestor-first and grouping paths by their shared opening avoids comparing
-every pair: records with the same deep ancestry fall into the same group, so a match becomes a
-lookup. In the language of record linkage, the shared tail is a new grouping key that does not depend
-on names. The two extreme paths are exactly the DNA-trackable lines: all-\texttt{M}
+The path is not by itself a blocking key: the shallow positions are filled in every tree, so
+grouping on the path alone puts all trees in one group. Blocking is on a field at an aligned
+position, a surname or a date, and the path says which position that is. The two extreme paths are exactly the DNA-trackable lines: all-\texttt{M}
 ($\mathtt{MMM}\dots$) is the patrilineal (Y-DNA) line, all-\texttt{F} ($\mathtt{FFF}\dots$) the
-matrilineal (mtDNA) line, and the haplogroup field is the third signal, confirming or refuting a match along those two
-edges alone. A fourth signal is independent of the written record altogether. Autosomal half-identical regions
+matrilineal (mtDNA) line, and the haplogroup field is the second kind of evidence, confirming or refuting a match along those two
+edges alone. The third is independent of the written record altogether. Autosomal half-identical regions
 (HIR), measured in centimorgans, are shared in an amount that falls with relationship distance, and the
 \texttt{aisconvert} calculator \cite{aisconvert} computes them across autosomes 1--22 and X. Unlike
-the other three, this one does not read the genealogy at all: it measures the genome, so it
+the other two, this one does not read the genealogy at all: it measures the genome, so it
 \emph{tests} the relationship a shared tail asserts rather than adding to the assertion. A tail
 implying a common ancestor $g$ generations back predicts an expected range of shared centimorgans;
 agreement corroborates the paper trail, and disagreement localises an error in it. The check has a
 range limit, since detectable autosomal sharing falls away beyond roughly six to eight generations, so
-it validates only the recent end of a path. That is the same window in which, by the argument of
-Section~\ref{sec:why}, the distinguishing information sits, so the two lines of reasoning bound the
-useful depth from opposite directions.
+it validates only the recent end of a path. Section~\ref{sec:why} bounds the far end: beyond roughly
+thirty steps a common ancestor is shared with most of the population and agreement there separates
+nobody from anybody. The usable window is between the two.
 
-Combining
-the four pieces of evidence, the length of the shared tail, the name sound-alike, haplogroup
-agreement on the uniparental edges, and autosomal centimorgan sharing, in a standard record-linkage
-score \cite{fellegi1969} gives a match \emph{probability}. We present this as a
-\emph{proposed} method: the false-positive model of Section~\ref{sec:why} motivates it analytically,
-but empirical evaluation on a labeled genealogical corpus (precision and recall against known
-relationships) remains future work.
+Combining the three pieces of evidence, the name sound-alike, haplogroup agreement on the uniparental
+edges, and autosomal centimorgan sharing, in a standard record-linkage score \cite{fellegi1969} gives
+a match \emph{probability} for a pair the paths have aligned. We present this as a \emph{proposed}
+method: Section~\ref{sec:why} gives the count of spurious matches it has to beat, and empirical
+evaluation on a labelled genealogical corpus (precision and recall against known relationships)
+remains future work.
 
-\subsection{Why it works: far fewer real ancestors than possible paths}
+\subsection{What a shared tail is worth}
 \label{sec:why}
-About $1.17\times10^{11}$ people have ever lived \cite{prb_everlived}; since
-$\log_2(1.17\times10^{11})\approx 37$, roughly $37$ yes/no facts ($37$ bits) are enough to give
-\emph{every} human who has ever lived a distinct label, close to the smallest code possible. (For
-scale, $37$ generations span about a millennium; reaching an ancestor more distant than that needs a
-longer path, but pedigree collapse, below, holds the number of \emph{distinct} ancestors far below
-the naive count of $2^{L}$ possible paths.) An \atree{} path is also a label relative to its
-starting person: the same ancestor has different paths from different descendants (and several when
-collapse occurs), so the $37$-bit figure says only that a short label \emph{exists}; it does not
-claim that an \atree{} path is by itself a single global ID for that person, and building such an ID
-is the collapse-aware merge of Section~\ref{sec:conclusion}. There are $2^{L}$ possible paths of
-length $L$, far more than the $\le 10^{11}$ people who could fill them (at $L{=}100$ that is
-$2^{100}\approx 1.3\times10^{30}$ slots). The paths actually used are thinly spread. Two
-unrelated lines share a tail of $k$ steps by chance with probability about $2^{-k}$ (taking the sexes
-along a path as roughly even and independent; about $10^{-9}$ at $k{=}30$), and matching names make a
-coincidence even less likely; a shared tail of $20$--$30$ letters with matching names is almost
-certainly a real common ancestor. The paths in use are thinly spread \emph{because they are shared}:
-pedigree collapse, together with the recent common ancestry of all living people
-\cite{chang1999, rohde2004}, means deep ancestors are common to nearly everyone (the tails converge)
-while people differ mainly in recent generations. So the information that tells people apart sits in
-the recent end of the path (the first $\sim\!20$--$35$ letters), and the number of distinct
-lines is about the population, $\sim\!\log_2(\text{population})\approx 37$ bits, not the naive $100$.
-The huge count of possible paths is an artifact of writing the family graph out as a tree. The real
-object is a small, shared graph, and identifying a person in it is again a form of compression.
+On its own, nothing.\footnote{Correction, 2026: the 2011 specification \cite{lj_atree} and the first
+deposit of this paper argued that two unrelated lines share a $k$-step tail with probability
+$2^{-k}$, so that a shared tail of $20$ to $30$ letters was itself near-decisive. That argument is
+void, for the reason given in this section. The format, the grammar and the conversions are
+unaffected; what changes is the weight the tail carries in a match score, from $k$ bits to $0$.}
+Everyone has a father and a mother at every step, so a pedigree of depth $L$ contains all $2^{L}$
+paths of that length, and any two people share every tail of every length. A recorded pedigree holds
+only the positions someone has researched, which is sparse, but whether a position is recorded is a
+fact about the research and not about the relationship: two trees that both carry \texttt{MFFM} are
+no more likely to meet at that ancestor than two trees that do not. The tail is an address, and the
+same address occurs in every tree. In a per-pair score its term is $0$ bits, and sparsity does not
+change that.
+
+Sparsity pays in the size of the search instead. A match is proposed by comparing candidate pairs,
+and the chance of a spurious match rises with the number of pairs compared. Two trees carrying $100$
+researched ancestors each give $10^{4}$ aligned pairs; at $1{,}000$ each it is $10^{6}$. With one
+name carried by $1$ in $1{,}000$ and a haplogroup at frequency $0.05$, a pair matching on both has a
+chance probability near $5\times10^{-5}$, so the first corpus yields about $0.5$ spurious matches
+and the second about $50$. Evidence in the amount of a single name and a haplogroup settles one
+nominated pair and does not survive a search; three independent fields in aligned positions, about
+$30$ bits, bring the expected count of spurious matches below $10^{-3}$ in both.
+
+The number of \emph{distinct} ancestors is also far below $2^{L}$, by pedigree collapse and the
+recent common ancestry of all living people \cite{chang1999, rohde2004}: deep ancestors are common to
+nearly everyone. This bounds what any deep match can mean. A tail of $30$ steps, about a millennium,
+reaches a generation most of a population descends from, so agreement there is expected of unrelated
+people and the useful range of the method is the recent end of the path. Since about
+$1.17\times10^{11}$ people have ever lived \cite{prb_everlived} and
+$\log_2(1.17\times10^{11})\approx 37$, some $37$ bits suffice to label each of them, which says a
+short label exists and says nothing about which fields supply it.
 
 \subsection{A scoring model}
 \label{sec:scoring}
@@ -331,7 +345,7 @@ asserts'':
 \hline
 Evidence & $\log_2 \mathrm{LR}$ (bits) & Where it is valid\\
 \hline
-Shared tail of $k$ steps      & $k$                       & recent range only (Sec.~\ref{sec:why})\\
+Shared tail of $k$ steps      & $0$                       & alignment only (Sec.~\ref{sec:why})\\
 Name agreement                & $\log_2(m/u)$             & $m,u$ estimated from a labelled corpus\\
 Haplogroup concordant, freq.\ $f$ & $\log_2(1/f)$: $1.0$ at $f{=}0.5$, & all-\texttt{M} / all-\texttt{F} edges only\\
                               & $2.3$ at $f{=}0.2$, $4.3$ at $f{=}0.05$ & \\
@@ -341,13 +355,9 @@ Autosomal cM sharing          & likelihood over $g$        & $g \lesssim 6$--$8$
 \end{tabular}
 \end{center}
 
-\noindent\textbf{The tail term} follows from Section~\ref{sec:why}: two unrelated lines share a
-$k$-step tail with probability about $2^{-k}$, while related ones share it by construction, so
-concordance is worth about $k$ bits. This holds only in the range where the independence assumption
-does: beyond roughly $20$--$30$ generations, universal recent common ancestry \cite{chang1999,
-rohde2004} makes deep tails common to nearly everyone, and the term must not be read as $2^{k}$ there.
-The model is therefore strongest exactly where Section~\ref{sec:why} locates the distinguishing
-information, in the first $20$--$35$ letters.
+\noindent\textbf{The tail contributes no term,} by Section~\ref{sec:why}. It fixes which ancestor is
+compared with which, and every other row of the table is a field read at a position the tail has
+named. A score built on the tail alone matches any two people.
 
 \noindent\textbf{The haplogroup term is asymmetric,} and this is its main practical point.
 Haplogroups are deep clades, unchanged over genealogical time, so concordance is expected of a true
@@ -393,9 +403,14 @@ systems \cite{wiki_gns}; \atree{} is the binary (path) form of Ahnentafel and in
 Anderson~\cite{anderson1995} described the path reading earlier and observed that two people's charts
 can be compared to find their relationship; the attribution section states what \atree{} adds. The
 matching method of Section~\ref{sec:matching} builds on classical record linkage \cite{fellegi1969}
-and phonetic name coding \cite{russell1918, philips1990}, contributing the \atree{} path suffix as a
-compact, name-independent blocking key, complementary to autosomal-segment (HIR / centimorgan) and
-uniparental (Y/mtDNA) evidence.
+and phonetic name coding \cite{russell1918, philips1990}. Current systems resolve pedigrees without
+any path notation: Kouki et al.\ \cite{kouki2018} merge several partial, ego-centred views of one
+family by collective entity resolution over the relational structure, and Kirielle et al.\
+\cite{kirielle2022} build pedigrees from Scottish vital records by unsupervised graph-based
+resolution with ranked approximate queries. Both infer the structure that \atree{} assumes is
+already written down, and both score on fields, as the model of Section~\ref{sec:scoring} does. What
+the path adds is a stated alignment that needs no identifier and no inference step, which is a
+property of the format rather than a result.
 
 \section{Prior publication}
 \label{sec:provenance}
@@ -416,12 +431,12 @@ sources are archived by the Internet Archive.\footnote{%
 \atree{} encodes a direct ancestor as the \texttt{M}/\texttt{F} path from the subject, the binary
 form of the Ahnentafel number, giving identifiers that are logarithmic in tree size,
 self-sufficient, and plain-text (hence diffable, mergeable, and durable). It comes with a grammar,
-bijective converters, and GEDCOM interoperation. Its main payoff is matching: a shared path suffix,
-combined with phonetic name agreement and uniparental haplogroup concordance, gives a quantifiable,
-name-robust signal for genealogical entity resolution, and $\sim\!37$ bits suffice to address any
-human who has ever lived, identification as compression, a perspective developed in the author's
-companion work on intelligence as the discovery of compressors~\cite{gavrilov_compressors}. Open
-directions: a collapse-aware merge
+bijective converters, and GEDCOM interoperation. Its payoff in matching is alignment: the shared path
+suffix says which ancestor in one tree answers to which in another, with no identifier held in
+common, and phonetic name agreement, uniparental haplogroup concordance and centimorgan sharing at
+those positions supply the evidence. The suffix supplies none of it, which is the correction this
+paper makes to the 2011 specification. Open directions: an evaluation on a labelled corpus, which
+would also measure how much of a real pedigree the aligned positions cover, and a collapse-aware merge
 that folds the tree-unfolding back to the underlying DAG, and joint structural/phonetic/genetic
 scoring at scale.
 

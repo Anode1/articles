@@ -323,38 +323,6 @@
       \verb https://siberean.livejournal.com/14874.html
       \endverb
     \endentry
-    \entry{gavrilov_compressors}{misc}{}
-      \name{author}{1}{}{%
-        {{hash=f9e18b1a5c167c9e37369539d7799368}{%
-           family={Gavrilov},
-           familyi={G\bibinitperiod},
-           given={Vasili},
-           giveni={V\bibinitperiod}}}%
-      }
-      \strng{namehash}{f9e18b1a5c167c9e37369539d7799368}
-      \strng{fullhash}{f9e18b1a5c167c9e37369539d7799368}
-      \strng{bibnamehash}{f9e18b1a5c167c9e37369539d7799368}
-      \strng{authorbibnamehash}{f9e18b1a5c167c9e37369539d7799368}
-      \strng{authornamehash}{f9e18b1a5c167c9e37369539d7799368}
-      \strng{authorfullhash}{f9e18b1a5c167c9e37369539d7799368}
-      \field{extraname}{2}
-      \field{sortinit}{G}
-      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{note}{Author's companion work}
-      \field{title}{Intelligence Is the Discovery of Compressors}
-      \field{year}{2026}
-      \verb{doi}
-      \verb 10.5281/zenodo.20440111
-      \endverb
-      \verb{urlraw}
-      \verb https://doi.org/10.5281/zenodo.20440111
-      \endverb
-      \verb{url}
-      \verb https://doi.org/10.5281/zenodo.20440111
-      \endverb
-    \endentry
     \entry{aisconvert}{online}{}
       \name{author}{1}{}{%
         {{hash=f9e18b1a5c167c9e37369539d7799368}{%
@@ -369,7 +337,7 @@
       \strng{authorbibnamehash}{f9e18b1a5c167c9e37369539d7799368}
       \strng{authornamehash}{f9e18b1a5c167c9e37369539d7799368}
       \strng{authorfullhash}{f9e18b1a5c167c9e37369539d7799368}
-      \field{extraname}{3}
+      \field{extraname}{2}
       \field{sortinit}{G}
       \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
       \field{labelnamesource}{author}
@@ -401,7 +369,7 @@
       \strng{authorbibnamehash}{f9e18b1a5c167c9e37369539d7799368}
       \strng{authornamehash}{f9e18b1a5c167c9e37369539d7799368}
       \strng{authorfullhash}{f9e18b1a5c167c9e37369539d7799368}
-      \field{extraname}{4}
+      \field{extraname}{3}
       \field{sortinit}{G}
       \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
       \field{labelnamesource}{author}
@@ -433,7 +401,7 @@
       \strng{authorbibnamehash}{f9e18b1a5c167c9e37369539d7799368}
       \strng{authornamehash}{f9e18b1a5c167c9e37369539d7799368}
       \strng{authorfullhash}{f9e18b1a5c167c9e37369539d7799368}
-      \field{extraname}{5}
+      \field{extraname}{4}
       \field{sortinit}{G}
       \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
       \field{labelnamesource}{author}
@@ -464,7 +432,7 @@
       \strng{authorbibnamehash}{f9e18b1a5c167c9e37369539d7799368}
       \strng{authornamehash}{f9e18b1a5c167c9e37369539d7799368}
       \strng{authorfullhash}{f9e18b1a5c167c9e37369539d7799368}
-      \field{extraname}{6}
+      \field{extraname}{5}
       \field{sortinit}{G}
       \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
       \field{labelnamesource}{author}
@@ -583,6 +551,68 @@
       \field{title}{Ahnentafel-Atlas}
       \field{year}{1898}
     \endentry
+    \entry{kirielle2022}{inproceedings}{}
+      \name{author}{7}{}{%
+        {{hash=41130bfe56e8b1dbf65dab0b512326c9}{%
+           family={Kirielle},
+           familyi={K\bibinitperiod},
+           given={Nishadi},
+           giveni={N\bibinitperiod}}}%
+        {{hash=033fb4eac7ee003b50587216bf8c6903}{%
+           family={Nanayakkara},
+           familyi={N\bibinitperiod},
+           given={Charini},
+           giveni={C\bibinitperiod}}}%
+        {{hash=2df88d211fd24d931ebe3bf0dd661f93}{%
+           family={Christen},
+           familyi={C\bibinitperiod},
+           given={Peter},
+           giveni={P\bibinitperiod}}}%
+        {{hash=dec6043185ddd0db265d48a55d976e56}{%
+           family={Dibben},
+           familyi={D\bibinitperiod},
+           given={Chris},
+           giveni={C\bibinitperiod}}}%
+        {{hash=a9a5389543556b39f52e064cc3902f63}{%
+           family={Williamson},
+           familyi={W\bibinitperiod},
+           given={Lee},
+           giveni={L\bibinitperiod}}}%
+        {{hash=318164f7cee2346140642162727fe5e5}{%
+           family={Garrett},
+           familyi={G\bibinitperiod},
+           given={Eilidh},
+           giveni={E\bibinitperiod}}}%
+        {{hash=1ff2306c79567f4f17b5771a92a0f98f}{%
+           family={Manson},
+           familyi={M\bibinitperiod},
+           given={Claire},
+           giveni={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{35335b4978fd6e343350f3b999eb738a}
+      \strng{fullhash}{7db362e618a76531a6286d22c4e35ca3}
+      \strng{bibnamehash}{35335b4978fd6e343350f3b999eb738a}
+      \strng{authorbibnamehash}{35335b4978fd6e343350f3b999eb738a}
+      \strng{authornamehash}{35335b4978fd6e343350f3b999eb738a}
+      \strng{authorfullhash}{7db362e618a76531a6286d22c4e35ca3}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 25th International Conference on Extending Database Technology (EDBT)}
+      \field{title}{Unsupervised Graph-based Entity Resolution for Accurate and Efficient Family Pedigree Search}
+      \field{urlday}{20}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2022}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://users.cecs.anu.edu.au/~christen/publications/kirielle2022edbt-snaps.pdf
+      \endverb
+      \verb{url}
+      \verb https://users.cecs.anu.edu.au/~christen/publications/kirielle2022edbt-snaps.pdf
+      \endverb
+    \endentry
     \entry{knuth_taocp3}{book}{}
       \name{author}{1}{}{%
         {{hash=ec08e6f01da5f3814f28a70c89c64656}{%
@@ -608,6 +638,55 @@
       \field{note}{1st edition, as used by the author; a 2nd edition (1998) is also available}
       \field{title}{The Art of Computer Programming, Volume 3: Sorting and Searching}
       \field{year}{1973}
+    \endentry
+    \entry{kouki2018}{article}{}
+      \name{author}{5}{}{%
+        {{hash=fbaf8bdab29938e2780984160f8e8550}{%
+           family={Kouki},
+           familyi={K\bibinitperiod},
+           given={Pigi},
+           giveni={P\bibinitperiod}}}%
+        {{hash=603e425c04181fb9cb012633c322ac6d}{%
+           family={Pujara},
+           familyi={P\bibinitperiod},
+           given={Jay},
+           giveni={J\bibinitperiod}}}%
+        {{hash=c2980dd894292ee1a8836b06ba9e7b97}{%
+           family={Marcum},
+           familyi={M\bibinitperiod},
+           given={Christopher},
+           giveni={C\bibinitperiod}}}%
+        {{hash=f0ef6582d86422beb856336feeb19fbc}{%
+           family={Koehly},
+           familyi={K\bibinitperiod},
+           given={Laura},
+           giveni={L\bibinitperiod}}}%
+        {{hash=88e86bf57e4d0841ba9010d52469237c}{%
+           family={Getoor},
+           familyi={G\bibinitperiod},
+           given={Lise},
+           giveni={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{59ba713a026bff27368c505a7c4283fc}
+      \strng{fullhash}{09420439cdbe3938353022a3851256f5}
+      \strng{bibnamehash}{59ba713a026bff27368c505a7c4283fc}
+      \strng{authorbibnamehash}{59ba713a026bff27368c505a7c4283fc}
+      \strng{authornamehash}{59ba713a026bff27368c505a7c4283fc}
+      \strng{authorfullhash}{09420439cdbe3938353022a3851256f5}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Knowledge and Information Systems}
+      \field{number}{3}
+      \field{title}{Collective entity resolution in multi-relational familial networks}
+      \field{volume}{61}
+      \field{year}{2018}
+      \field{pages}{1547\bibrangedash 1581}
+      \range{pages}{35}
+      \verb{doi}
+      \verb 10.1007/s10115-018-1246-2
+      \endverb
     \endentry
     \entry{philips1990}{article}{}
       \name{author}{1}{}{%

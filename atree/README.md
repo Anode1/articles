@@ -15,10 +15,15 @@ support (GEDCOM import, an HIR/centimorgan calculator), and the limits: ascendin
 only, and pedigree collapse turns the tree into a graph when the same ancestor recurs
 through cousin marriage.
 
-The application is cross-person lineage matching. When two people's paths share a tail, the
-names along it sound alike, and any Y or mtDNA haplogroups agree, that is a measurable,
-spelling-robust signal that the two trees meet at the same ancestor. About 37 yes/no choices
-suffice to single out any human who has ever lived, so identifying a person is itself a form
-of compression.
+The application is cross-person lineage matching. Two trees that share an ancestor share the
+path steps above him, so the paths align the two records of one family without any shared
+identifier, and the fields at those positions decide whether the trees meet: names compared
+by sound, Y and mtDNA haplogroups on the two uniparental lines, and autosomal centimorgan
+sharing.
+
+The shared path itself carries no evidence. Every pedigree contains every path, so a score
+built on path agreement alone matches any two people. The 2011 specification argued the
+opposite, that an unrelated pair shares a path of k steps with probability 2^-k; the 2026
+paper withdraws that argument and states the weight as zero bits.
 
 [atree.pdf](atree.pdf), [doi:10.5281/zenodo.20587715](https://doi.org/10.5281/zenodo.20587715).
