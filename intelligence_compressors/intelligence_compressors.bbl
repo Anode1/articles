@@ -302,7 +302,7 @@
       \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{howpublished}{\url{https://github.com/Anode1/context-renormalization/releases/download/v1.0/context_renormalization.pdf}}
+      \field{howpublished}{\url{https://github.com/Anode1/articles/tree/main/context_renormalization}}
       \field{title}{Context Renormalization: A Protocol for Bounded {LLM} Session Continuity}
       \field{year}{2026}
       \keyw{self}
