@@ -159,6 +159,71 @@
       \field{pages}{101\bibrangedash 108}
       \range{pages}{8}
     \endentry
+    \entry{bylinskii2022}{incollection}{}
+      \name{author}{4}{}{%
+        {{hash=985a476242290c708d6fda43c0f697d0}{%
+           family={Bylinskii},
+           familyi={B\bibinitperiod},
+           given={Zoya},
+           giveni={Z\bibinitperiod}}}%
+        {{hash=1fa36571cec9a4edf5ca37407375d42b}{%
+           family={Goetschalckx},
+           familyi={G\bibinitperiod},
+           given={Lore},
+           giveni={L\bibinitperiod}}}%
+        {{hash=9033226c850e22c3f437da70431e08b1}{%
+           family={Newman},
+           familyi={N\bibinitperiod},
+           given={Anelise},
+           giveni={A\bibinitperiod}}}%
+        {{hash=b7446de83b2320d904225a0730e3389a}{%
+           family={Oliva},
+           familyi={O\bibinitperiod},
+           given={Aude},
+           giveni={A\bibinitperiod}}}%
+      }
+      \name{editor}{3}{}{%
+        {{hash=e431854cbe69ee8d6f8d60d4e33e26a0}{%
+           family={Ionescu},
+           familyi={I\bibinitperiod},
+           given={Bogdan},
+           giveni={B\bibinitperiod}}}%
+        {{hash=95eace3517a1c1a4d3fdde2ec0fab18b}{%
+           family={Bainbridge},
+           familyi={B\bibinitperiod},
+           given={Wilma\bibnamedelima A.},
+           giveni={W\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=1fef73e493bf3b7e51cf734d1da42aac}{%
+           family={Murray},
+           familyi={M\bibinitperiod},
+           given={Naila},
+           giveni={N\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{e454200058d6f42508d8b241ce642aca}
+      \strng{fullhash}{953e46e1d26064d17ccb973268b63e49}
+      \strng{bibnamehash}{e454200058d6f42508d8b241ce642aca}
+      \strng{authorbibnamehash}{e454200058d6f42508d8b241ce642aca}
+      \strng{authornamehash}{e454200058d6f42508d8b241ce642aca}
+      \strng{authorfullhash}{953e46e1d26064d17ccb973268b63e49}
+      \strng{editorbibnamehash}{90f848b05eaf573a891acbe80241dd0d}
+      \strng{editornamehash}{90f848b05eaf573a891acbe80241dd0d}
+      \strng{editorfullhash}{90f848b05eaf573a891acbe80241dd0d}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Human Perception of Visual Information: Psychological and Computational Perspectives}
+      \field{title}{Memorability: An Image-Computable Measure of Information Utility}
+      \field{year}{2022}
+      \field{pages}{207\bibrangedash 239}
+      \range{pages}{33}
+      \verb{doi}
+      \verb 10.1007/978-3-030-81465-6_8
+      \endverb
+    \endentry
     \entry{campbell1960}{article}{}
       \name{author}{1}{}{%
         {{hash=b82d4be5d69907887d37ff8d9a6a1656}{%
