@@ -195,6 +195,10 @@ The catalog with venue and status is the <a href="https://github.com/Anode1">pro
 <ul>
 {other}
 </ul>
+<h2>Other articles of interest</h2>
+<ul>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10548626/">Development of a machine learning-based acuity score prediction model for virtual care settings</a><br>Justin N. Hall, Ron Galaev, Marina Gavrilov, Shawn Mondoux, 2023. BMC Medical Informatics and Decision Making. <a href="https://doi.org/10.1186/s12911-023-02307-z">doi:10.1186/s12911-023-02307-z</a></li>
+</ul>
 <footer><a href="https://orcid.org/0009-0007-9371-5994">ORCID 0009-0007-9371-5994</a> · <a href="https://scholar.google.com/citations?user=7xlK2_gAAAAJ">Google Scholar</a></footer>
 </body>
 </html>
