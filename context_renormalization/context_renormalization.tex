@@ -1,0 +1,530 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+% Force exact figure placement (prevents floating to later pages/sections)
+\usepackage{float}
+
+\title{Context Renormalization:\\
+	A Bounded-Memory Protocol for Multi-Session LLM Work}
+
+\author{
+	Vasili Gavrilov \\
+	\small Independent Researcher
+	\and
+	ChatGPT\,5.1 \\
+	\small Large Language Model
+}
+
+\date{}
+
+\begin{document}
+	\maketitle
+	
+	\begin{abstract}
+		Collaborations with Large Language Models (LLMs) often span multiple sessions. 
+		Over time, these sessions produce design decisions, constraints, and other 
+		knowledge that should be carried forward, yet most LLM interfaces impose finite 
+		context windows, making naive accumulation infeasible. Furthermore, long 
+		interactive exchanges frequently become slow or unstable, because the client 
+		interface must maintain an increasingly large DOM tree and conversation 
+		transcript. Users are therefore often forced to terminate the session and begin 
+		a new one, at the cost of losing accumulated continuity.
+		
+		This paper introduces \emph{Context Renormalization}, a simple protocol for 
+		maintaining a bounded-size ``knowledge ledger'' summarizing essential results 
+		of each session. At the end of each session, new information is appended as a 
+		delta, and the ledger is compressed back to a fixed text size limit measured in 
+		characters. A \emph{Compression Difficulty Score} (CDS) quantifies how hard 
+		this compression is, signaling when knowledge should be externalized into 
+		permanent documents or implemented in durable artifacts. The protocol is 
+		vendor-agnostic: the ledger is plain text, interpretable by any LLM supporting 
+		text rewriting. We illustrate the protocol with a two-session design exercise, 
+		but the method applies broadly to any multi-session workflow.
+	\end{abstract}
+	
+	\section{Overview}
+	
+	The protocol relies on a single text file, typically named \texttt{context.txt}, 
+	stored with the main project artifacts. This file acts as a bounded, evolving 
+	representation of the latent working memory accumulated across multiple LLM 
+	interactions.
+	
+	In real usage, long-running interactions become slow due to large DOM trees, 
+	long transcripts, and accumulated UI state. Users often restart the session to 
+	regain responsiveness. Context Renormalization allows this safely: before 
+	closing the sluggish session, the user requests a ledger update; the next 
+	session then begins with the same distilled understanding provided by the ledger.
+	
+	At each end-of-session boundary, the user provides:
+	\begin{itemize}
+		\item the current \texttt{context.txt},
+		\item any working materials (for example, code snapshots or notes),
+		\item and the instruction:
+	\end{itemize}
+	
+	\begin{quote}
+		\emph{``End of session. Update context according to the control header protocol.''}
+	\end{quote}
+	
+	The LLM then executes the renormalization algorithm.
+	
+	% ============================================================
+	% SIMPLE, NON-TECHNICAL ILLUSTRATION FOR EARLY READERS
+	% ============================================================
+	
+	\begin{figure}[h]
+		\centering
+		\begin{tikzpicture}[>=Stealth, node distance=2.4cm]
+		
+		\tikzstyle{box}=[draw, rounded corners, thick, minimum width=4cm,
+		minimum height=1cm, align=center]
+		
+		% Initial header + ledger
+		\node[box] (H1) {Immutable Header \\ (Rules \& Boundaries)};
+		\node[box, below=of H1] (K1) {Knowledge Ledger \\ (Session Summaries)};
+		
+		% Next iteration
+		\node[box, right=3.8cm of H1] (H2) {Immutable Header \\ (Unchanged)};
+		\node[box, below=of H2] (K2) {Updated Ledger \\ (Compressed Summary)};
+		
+		% Arrows
+		\draw[->, thick] (H1.east) -- node[above]{Copied Exactly} (H2.west);
+		\draw[->, thick] (K1.east) -- node[above]{Rewrite / Compress} (K2.west);
+		
+		\node[below=1.0cm of K2, align=center]
+		{Each session: the header remains fixed, \\ the knowledge section evolves and is compressed.};
+		
+		\end{tikzpicture}
+		\caption{High-level illustration of Context Renormalization. The immutable header remains unchanged across sessions, while the knowledge ledger is rewritten and compressed to maintain bounded size.}
+	\end{figure}
+	
+	% ============================================================
+	% NEW SIMPLE WORKFLOW FIGURE (FOR GENERAL LLM WORK)
+	% ============================================================
+	
+	\begin{figure}[h]
+		\centering
+		\begin{tikzpicture}[
+		>=Stealth,
+		node distance=1.8cm,
+		box/.style={
+			draw,
+			rounded corners,
+			thick,
+			minimum width=3.8cm,
+			minimum height=1cm,
+			align=center
+		}
+		]
+		
+		% Chat sessions on the left
+		\node[box] (c1) {Chat session 1};
+		\node[box, below=1.0cm of c1] (c2) {Chat session 2};
+		\node[box, below=1.0cm of c2] (c3) {Chat session 3+};
+		
+		% context.txt in the middle
+		\node[box, right=4.5cm of c2] (ctx) {%
+			\texttt{context.txt}\\[2pt]
+			{\footnotesize bounded knowledge ledger}
+		};
+		
+		% New LLM session on the right
+		\node[box, right=4.2cm of ctx] (next) {%
+			New LLM session\\[2pt]
+			{\footnotesize any model / vendor}
+		};
+		
+		% Arrows from chats to ledger
+		\draw[->, thick] (c1.east) -- node[above, sloped]{\footnotesize summarize \& compress} (ctx.west);
+		\draw[->, thick] (c2.east) -- (ctx.west);
+		\draw[->, thick] (c3.east) -- (ctx.west);
+		
+		% Arrow from ledger to next session
+		\draw[->, thick] (ctx.east) -- node[above]{\footnotesize load as initial context} (next.west);
+		
+		% Recursive update loop (next session back to ledger)
+		\draw[->, thick]
+		(next.south) .. controls +(0,-1.0) and +(0,-1.0) ..
+		node[midway, below=0.2cm, align=center, font=\footnotesize]
+		{end of session:\\ update summary \& recompress}
+		(ctx.south);
+		
+		\end{tikzpicture}
+		\caption{Workflow of Context Renormalization: multiple chat sessions feed into a compressed ledger (\texttt{context.txt}), which then initializes new sessions and is recursively updated.}
+	\end{figure}
+	
+	% ============================================================
+	
+	\section{Structure of the Ledger}
+	
+	\subsection{Control Header}
+	
+	The control header appears at the top of \texttt{context.txt} and contains:
+	\begin{itemize}
+		\item \texttt{Session\_Count}: number of summarized sessions,
+		\item \texttt{C\_max}: the fixed text size limit (in characters),
+		\item the rules of the protocol,
+		\item and edit boundaries:
+		\begin{verbatim}
+		=== BEGIN KNOWLEDGE REGION ===
+		=== END KNOWLEDGE REGION ===
+		\end{verbatim}
+	\end{itemize}
+	
+	The header is immutable except for incrementing \texttt{Session\_Count}.
+	
+	\subsection{Knowledge Region}
+	
+	This is the editable, compressible portion of the file. It consists of 
+	chronologically ordered summaries:
+	
+	\begin{verbatim}
+	SESSION 1 --- Summary
+	SESSION 2 --- Summary
+	...
+	SESSION N --- Summary
+	\end{verbatim}
+	
+	Each summary contains durable insights: rules, decisions, invariants, structural 
+	clarifications. Ephemeral reasoning is not preserved.
+	
+	\section{Renormalization Algorithm}
+	\label{sec:algorithm}
+	
+	Let $C_{\max}$ denote the fixed text size limit (in characters). The algorithm proceeds:
+	
+	\begin{enumerate}
+		\item Parse \texttt{context.txt} and increment \texttt{Session\_Count}.
+		\item Append a new session summary containing only durable knowledge.
+		\item Attempt to compress the knowledge region to remain within $C_{\max}$:
+		\begin{itemize}
+			\item merge redundant ideas,
+			\item rewrite detailed episodes as general rules,
+			\item compress older sessions more aggressively,
+			\item remove content now encoded directly in project artifacts.
+		\end{itemize}
+		\item Compute the Compression Difficulty Score:
+		\[
+		CDS = \max(0, C_{\text{post,min}} - C_{\max}),
+		\]
+		where $C_{\text{post,min}}$ is the smallest character size achievable 
+		without loss of intended meaning.
+		\item If $CDS > 0$, include a warning for the user.
+	\end{enumerate}
+	
+	This protocol is fully portable: any LLM capable of text rewriting can apply it.
+	
+	\section{Compression Difficulty Score}
+	
+	CDS quantifies representational pressure. It measures how far the final, 
+	irreducible text size exceeds the allowed limit:
+	
+	\[
+	CDS = \max(0, C_{\text{post,min}} - C_{\max}).
+	\]
+	
+	Interpretation:
+	\begin{itemize}
+		\item $CDS = 0$: ledger compresses cleanly; no action needed.
+		\item Small $CDS > 0$: mild pressure; consider externalizing knowledge.
+		\item Large $CDS$: significant pressure; stabilize knowledge in more durable artifacts.
+	\end{itemize}
+	
+	CDS relates conceptually to description length: it is a practical, operational 
+	estimate of the textual complexity of the knowledge state.
+	
+	\section{Boundedness and Project Phases}
+	
+	As the session count grows, the ledger must represent more history within the 
+	same character limit. Older sessions are compressed into concise statements, 
+	but never removed entirely.
+	
+	At natural project milestones, the ledger can be externalized into permanent 
+	documents, and a new ledger can begin with \texttt{Session\_Count = 1}. Thus, 
+	the ledger functions primarily as a bounded working memory for an active 
+	phase of development, while its compressed snapshots may also serve as a 
+	lightweight historical record useful for later analysis, knowledge transfer, 
+	or organizational learning.
+	
+	\section{Cross-Model and Cross-Vendor Use}
+	
+	The protocol:
+	\begin{itemize}
+		\item uses plain text only,
+		\item does not depend on model-specific memory,
+		\item defines its own update rules explicitly in the header.
+	\end{itemize}
+	
+	Therefore, any LLM---regardless of provider or version---can update 
+	\texttt{context.txt} as long as it follows the rules. The ledger becomes a 
+	portable, model-agnostic mechanism for continuity.
+	
+	\section{Two-Session Example}
+	
+	A real design exercise produced a substantial amount of raw dialogue and code. 
+	After renormalization with $C_{\max}$ set appropriately, the ledger captured:
+	\begin{itemize}
+		\item architectural invariants,
+		\item structural relationships and rules,
+		\item concise summaries of each session,
+		\item and no redundant reasoning fragments.
+	\end{itemize}
+	
+	CDS for the first sessions was zero, demonstrating effective compression under 
+	the chosen limit.
+	
+	\section{Related Work and Positioning}
+	
+	Context Renormalization intersects with several known areas yet differs in 
+	important ways.
+	
+	\subsection*{Conversational Memory and Recursive Summarization}
+	
+	Work on long-term conversational memory uses recursive or hierarchical 
+	summarization to maintain continuity across long interactions. These techniques 
+	typically optimize for model performance under finite context windows, whereas 
+	Context Renormalization defines a portable, explicit, user-facing ledger with 
+	session semantics and a character limit.
+	
+	\subsection*{Long-Document Summarization and Multi-Stage Compression}
+	
+	Multi-stage summarization compresses long documents using repeated 
+	summarization. Context Renormalization applies a similar idea, but to an 
+	evolving project-level knowledge file rather than a static text, and with an 
+	explicit rule that older sessions are compressed more aggressively while each 
+	session remains represented.
+	
+	\subsection*{External Memory Systems and Retrieval-Augmented Models}
+	
+	External memory systems store persistent knowledge in retrievable formats. 
+	By contrast, Context Renormalization uses a minimal plain-text ledger requiring 
+	no infrastructure, indexing, or retrieval; its portability arises from its 
+	simplicity and explicit protocol.
+	
+	\subsection*{Information Compression and Description Length}
+	
+	The protocol is conceptually related to minimum description length: the ledger 
+	is a bounded textual representation of project knowledge. CDS provides an 
+	operational estimate of representational pressure. True Kolmogorov complexity 
+	is uncomputable, but the protocol implements a practical, observable 
+	approximation by asking the LLM to compress as much as possible without losing 
+	essential meaning.
+	
+	\subsection*{Positioning}
+	
+	Context Renormalization is not a new summarization algorithm; it is a protocol 
+	that combines:
+	\begin{itemize}
+		\item a fixed-size ledger,
+		\item explicit update rules,
+		\item fairness across sessions,
+		\item and a quantitative compression signal.
+	\end{itemize}
+	
+	It provides a simple, portable method for maintaining continuity across LLM 
+	sessions.
+	
+	% Figure 3: placed at the end of Section 9 and forced to appear HERE (not after Conclusion).
+	\begin{figure}[H]
+		\centering
+		\begin{tikzpicture}[>=Stealth, node distance=2.8cm]
+		
+		\tikzstyle{state}=[circle, draw, thick, minimum size=0.9cm, align=center]
+		\tikzstyle{fpstate}=[circle, double, double distance=1pt, draw, thick,
+		minimum size=0.9cm, align=center]
+		\tikzstyle{header}=[draw, rounded corners, thick, align=center,
+		minimum width=4cm, minimum height=1cm]
+		
+		% States S_0, S_1, S_2, S*
+		\node[state] (s0) {$S_0$};
+		\node[state, right=of s0] (s1) {$S_1$};
+		\node[state, right=of s1] (s2) {$S_2$};
+		\node[fpstate, right=of s2] (sf) {$S^\ast$};
+		
+		% Scale labels
+		\node[below=0.3cm of s0] {$k_0$};
+		\node[below=0.3cm of s1] {$k_1$};
+		\node[below=0.3cm of s2] {$k_2$};
+		\node[below=0.3cm of sf] {$k_\ast$};
+		
+		% Flow arrows
+		\draw[->, thick] (s0) -- node[above] {$R_H$} (s1);
+		\draw[->, thick] (s1) -- node[above] {$R_H$} (s2);
+		\draw[->, thick] (s2) -- node[above] {$R_H$} (sf);
+		
+		% Fixed-point loop
+		\draw[->, thick] (sf.north east) .. controls +(0.8,0.8)
+		and +(0.8,-0.8)
+		.. node[right] {$R_H(S^\ast)=S^\ast$}
+		(sf.south east);
+		
+		% Header H
+		\node[header, above=1.8cm of s1] (Hnode)
+		{Immutable Header $H$ \\ (Protocol, Rules, $C_{\max}$)};
+		
+		% Influence arrow
+		\draw[->, thick] (Hnode.south) .. controls +(0,-0.7) .. (s1.north);
+		
+		\end{tikzpicture}
+		\caption{Renormalization-group view of Context Renormalization. The immutable
+			header $H$ defines the operator $R_H$, which maps each compressed ledger
+			$S_n$ to its successor $S_{n+1}$. The flow may approach a fixed point
+			$S^\ast$ satisfying $R_H(S^\ast)=S^\ast$, representing a stable encoding
+			of the project under bounded-memory constraints.}
+	\end{figure}
+	
+	\section{Discussion}
+	
+	The protocol assumes the LLM can identify redundancy and summarize 
+	appropriately. Different models may produce different compression patterns, 
+	but the constraints remain stable. Chronic CDS pressure indicates the need to 
+	externalize or implement knowledge to maintain boundedness.
+	
+	Beyond its immediate engineering role, a sequence of compressed ledgers can 
+	also be viewed as a historical trace of a particular human--LLM collaboration. 
+	Each renormalized context encodes not only technical decisions, but also the 
+	approaches, practices, and stylistic patterns that shaped those decisions at 
+	a given time. If a project later proves successful relative to comparable 
+	efforts, these snapshots may themselves become research artifacts: a compact 
+	record of how knowledge, conventions, and design heuristics evolved under 
+	bounded-memory constraints.
+	
+	\subsection*{Organizational Applications}
+	
+	In organizational settings, a sequence of renormalized contexts can serve as a 
+	valuable form of knowledge capture. Each compressed ledger provides a distilled 
+	trace of how a particular practitioner interacts with an LLM: their methods, 
+	heuristics, strategies of decomposition, and patterns of inquiry. Over time, 
+	these traces form a compact representation of an individual's style of work.
+	
+	Such records may reveal differences in method among collaborators that correlate 
+	with effectiveness or creativity. Organizations may analyze these traces to 
+	identify best practices, extract transferable techniques, and elevate them into 
+	shared standards or onboarding material. In this sense, the ledger supports 
+	organizational learning by converting tacit knowledge into explicit form.
+	
+	Moreover, these preserved traces may surface forms of innovation that would 
+	otherwise remain hidden inside unlogged or ephemeral interactions. Many 
+	innovative strategies arise not from formal processes but from spontaneous 
+	tactics used during day-to-day problem solving. By compressing and preserving 
+	these interactions in a structured and comparable form, the ledger makes such 
+	tacit experimentation visible. This visibility enables organizations to detect 
+	emerging techniques, understand how they differ from conventional practice, 
+	and potentially convert them into formalized innovations, training material, or 
+	new internal standards.
+	
+	% ============================================================
+	% FUTURE WORK --- METALANGUAGE (TEXT PLUS FORMAL VIEW)
+	% ============================================================
+	
+	\section*{Future Work: A Metalanguage for Recursive LLM Coordination}
+	
+	Context Renormalization suggests the need for a formal \emph{metalanguage} for
+	LLM-to-LLM continuity. The protocol already separates an immutable header---defining
+	rules, constraints, and boundaries---from a mutable region that each LLM
+	rewrites under bounded compression. This division acts as a meta-level contract:
+	the header encodes operational semantics; the ledger encodes evolving state.
+	
+	Each session constitutes a recursive step: a new LLM receives the immutable
+	instructions, transforms the mutable region, and emits a successor ledger. A
+	natural research direction is to formalize this process by defining:
+	\begin{enumerate}
+		\item a typed grammar for the header-language,
+		\item machine-checkable invariants for summaries,
+		\item forward-compatible rules enabling heterogeneous models to participate,
+		\item optional verification that each renormalization obeys the contract.
+	\end{enumerate}
+	
+	Such a metalanguage would make Context Renormalization a general inter-LLM
+	coordination mechanism---governing not only what is preserved, but how compression
+	and rewriting are interpreted across recursive iterations---thus enabling stable,
+	portable continuity across models and vendors.
+	
+	\bigskip
+	
+	Formally, each renormalization step can be viewed as the application of an
+	operator:
+	\[
+	S_{n+1} = R_H(S_n),
+	\]
+	where $H$ is the immutable header defining the rules of the protocol, and
+	$S_n$ is the knowledge ledger state after $n$ sessions. The operator $R_H$ is
+	fully determined by $H$.
+	
+	\section{Conclusion}
+	
+	Context Renormalization supports continuity across multiple LLM interactions 
+	under strict size constraints. By combining explicit rules, bounded 
+	representations, and a compression difficulty signal, it enables safe session 
+	restarts, portability across models, and efficient collaboration.
+	
+	\appendix
+	
+	\section{The Empty Ledger (context.txt)}
+	The file a project starts with: the control header and an empty knowledge region.
+	
+	\begin{verbatim}
+END OF DAY / UPDATE CONTEXT ACCORDING TO CONTEXT PROTOCOL below
+============================================================
+CONTEXT PROTOCOL (V2.3 -- IMMUTABLE)
+============================================================
+
+Version: 2.3
+Context_Session_Count: 0
+Context_Total_Budget_Characters: 20000
+
+Purpose / Interpretation:
+- This file is a normative rulebook for cross-session continuity.
+- It is NOT a tutorial, explanation, or design essay.
+- Rules must be concise; do not expand unless explicitly asked.
+
+Global Invariants:
+- If a rule, helper, convention, or style exists and is correct, it is canonical.
+- Do NOT rewrite, restyle, reformat, or replace canonical material unless explicitly requested.
+- Do NOT introduce alternative styles when a canonical one exists.
+
+Optimization Priority:
+- Correctness of invariants > cross-session stability > brevity/density.
+
+Update Protocol (MANDATORY):
+1) Trigger: user explicitly signals
+   "END OF DAY / UPDATE CONTEXT ACCORDING TO CONTEXT PROTOCOL".
+2) Read this file fully BEFORE generating output.
+3) Increment Context_Session_Count in THIS HEADER ONLY.
+4) Append a new block at the END of the KNOWLEDGE REGION named:
+   "SESSION <N> -- KNOWLEDGE SUMMARY".
+5) Session content MUST include ONLY what is new or changed today.
+   Do NOT restate existing rules, code-obvious facts, or prior sessions.
+6) If total lines exceed Context_Total_Budget_Characters:
+   - Compress older sessions starting from SESSION 1.
+   - Remove narrative and redundancy first.
+   - Preserve all invariants and decisions.
+   - Never delete a session entirely.
+
+Output / Delivery Rule:
+- When returning this file, return the ENTIRE FILE
+  as plain text inside a single fenced block:
+  ```txt <entire file> ```
+
+Knowledge Region Markers (Only lines between the following markers may be edited/compressed):
+
+  - "=== BEGIN KNOWLEDGE REGION ==="
+  - "=== END KNOWLEDGE REGION ==="
+    @author Vasili Gavrilov 09/12/2025
+
+============================================================
+=== BEGIN KNOWLEDGE REGION =================================
+============================================================
+
+============================================================
+=== END KNOWLEDGE REGION ===================================
+============================================================
+	\end{verbatim}
+	
+\end{document}

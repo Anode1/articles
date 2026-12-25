@@ -19,8 +19,7 @@ The code for the measurements is in the project repositories, which are linked f
 [cjitter](https://github.com/Anode1/cjitter).
 
 Shorter pieces and working notes are in [notes](https://github.com/Anode1/notes).
-The context-renormalization paper has its own repository,
-[context-renormalization](https://github.com/Anode1/context-renormalization); it is superseded by
+The paper in [`context_renormalization`](context_renormalization/README.md) is superseded by
 *Key Lookup versus File Search for a Coding Agent* in [`ais`](ais/README.md).
 
 ## Building
