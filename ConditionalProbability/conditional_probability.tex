@@ -555,7 +555,7 @@ After $n$ tests the spreadsheet has $2^{n+1}$ rows, two disease states times $2^
 \begin{equation*}
   \Pr(D^+ \mid T_1^+ \text{ and } T_2^+) = \frac{0.00640}{0.00640 + 0.00912} = \frac{0.00640}{0.01552} \approx 41.2\%.
 \end{equation*}
-In this example the second result moves the posterior from $7.8\%$ to $41.2\%$. Whether that justifies the next, more invasive, diagnostic step depends on a threshold set per disease from the costs of the two errors, a missed case and a needless intervention; this paper sets none.
+In this example the second result moves the posterior from $7.8\%$ to $41.2\%$. Whether that justifies the next, more invasive, diagnostic step depends on a threshold set per disease from the costs of the two errors, a missed case and a needless intervention; this paper sets none. The virtual care triage model of Hall et al.\ (2023) \cite{hall2023} weighs the same two kinds of error: tuned toward the more acute score, it matched the nurse in $47.4\%$ of cases and gave the same or a more acute score in $95.0\%$.
 
 \paragraph{The pruned form.} The clinic observes one path, so at each step it needs only two rows: the posterior of the previous step as the prior of the next. After $T_1^+$ the two rows are rows 1 and 3 of the step 1 spreadsheet, $0.00800$ and $0.09504$, each divided by their sum $0.10304$: $D^+$ at $0.0776$ and $D^-$ at $0.9224$. Multiplying each by its test 2 conditional gives
 \begin{equation*}
@@ -874,6 +874,12 @@ S.\ Linn and P.\ D.\ Grunau,
 M.\ Bar-Hillel and R.\ Falk,
 ``Some teasers concerning conditional probabilities,''
 \emph{Cognition}, vol.\ 11, no.\ 2, pp.\ 109--122, 1982.
+
+\bibitem{hall2023}
+J.\ N.\ Hall, R.\ Galaev, M.\ Gavrilov, and S.\ Mondoux,
+``Development of a machine learning-based acuity score prediction model for virtual care settings,''
+\emph{BMC Medical Informatics and Decision Making}, vol.\ 23, article 200, 2023.
+\url{https://pmc.ncbi.nlm.nih.gov/articles/PMC10548626/}
 
 \bibitem{lj2012}
 V.\ Gavrilov,
