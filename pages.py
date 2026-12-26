@@ -41,10 +41,10 @@ PAPERS = [
       date="2026/10/15", doi="10.5281/zenodo.23402685", group="papers"),
  dict(dir="atree", page="index.html", tex="atree.tex", pdf="atree.pdf",
       title="The Atree Format: A Scalable Binary-Path Notation for Ancestral Genealogies, with an Application to Lineage Matching",
-      date="2026/06/08", doi="10.5281/zenodo.20587715", group="papers"),
+      first="2011", date="2026/06/08", doi="10.5281/zenodo.20587715", group="papers"),
  dict(dir="ConditionalProbability", page="index.html", tex="conditional_probability.tex", pdf="conditional_probability.pdf",
       title="Conditional Probability in Diagnostic Testing: One Calculation in Four Notations, Tree, Bayes' Theorem, Contingency Table, and Likelihood Ratios, with the Clinical Risk Measures Read from the Same Table",
-      date="2026/05/29", doi="10.5281/zenodo.20449608", group="papers",
+      first="2012", date="2026/05/29", doi="10.5281/zenodo.20449608", group="papers",
       arxiv="2612.17725"),
  dict(dir="innovation_compression", page="index.html", tex="innovation_compression.tex", pdf="innovation_compression.pdf",
       title="Chaos Makes Many, Compression Keeps Few: Where Innovation Comes From, and the Human Part",
@@ -119,7 +119,7 @@ def page(p):
         tags.append(meta("citation_dissertation_institution", p["thesis"]))
     tags.append(meta("description", abstract[:300]))
     rows = [("Authors", ", ".join(authors)),
-            ("Date", p["date"].replace("/", "-") if not p.get("online") else f'{p["date"]}; this edition {p["online"].replace("/", "-")}'),
+            ("Date", (f'first published {p["first"]}; this paper ' if p.get("first") else "") + p["date"].replace("/", "-") if not p.get("online") else f'{p["date"]}; this edition {p["online"].replace("/", "-")}'),
             ("PDF", f'<a href="{p["pdf"]}">{p["pdf"]}</a>' + (f' and <a href="{p["extra_pdf"][0]}">{p["extra_pdf"][1]}</a>' if p.get("extra_pdf") else ""))]
     if zenodo_shown(p):
         rows.append(("Deposit", f'<a href="https://doi.org/{p["doi"]}">doi:{p["doi"]}</a> (Zenodo, all versions)'))
@@ -158,7 +158,7 @@ def page(p):
 def index():
     def item(p):
         href = p["dir"] + "/" + ("" if p["page"] == "index.html" else p["page"])
-        year = p["date"][:4]
+        year = (p["first"] + ", " if p.get("first") else "") + p["date"][:4]
         authors = ", ".join(p.get("authors", [AUTHOR]))
         links = [f'<a href="{p["dir"]}/{p["pdf"]}">PDF</a>']
         if zenodo_shown(p):
